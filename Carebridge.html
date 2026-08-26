@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareBridge AI — Secure Multilingual Healthcare Assistant</title>
+    <style>
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+
+            --brand-blue: #0284c7;
+            --brand-blue-hover: #0369a1;
+            --brand-blue-light: #e0f2fe;
+
+            --brand-teal: #0d9488;
+            --brand-teal-light: #ccfbf1;
+
+            --accent-green: #16a34a;
+            --accent-green-light: #dcfce7;
+
+            --warning-amber: #d97706;
+            --warning-amber-light: #fef3c7;
+
+            --emergency-red: #dc2626;
+            --emergency-red-hover: #b91c1c;
+            --emergency-red-light: #fee2e2;
+
+            --border-subtle: #e2e8f0;
+            --border-strong: #cbd5e1;
+
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-full: 9999px;
+
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body.high-contrast {
+            --bg-primary: #000000;
+            --bg-surface: #121212;
+            --bg-card: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #f1f5f9;
+            --text-muted: #e2e8f0;
+            --border-subtle: #ffffff;
+            --border-strong: #ffffff;
+            --brand-blue: #38bdf8;
+            --brand-blue-light: #082f49;
+            --brand-teal: #2dd4bf;
+            --accent-green: #4ade80;
+            --warning-amber: #fbbf24;
+            --emergency-red: #f87171;
+            --emergency-red-light: #450a0a;
+        }
+
+        body.low-bandwidth * {
+            animation: none !important;
+            transition: none !important;
+            box-shadow: none !important;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        .safety-banner {
+            background-color: var(--emergency-red);
+            color: #ffffff;
+            padding: 10px 16px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .prototype-tag {
+            background-color: rgba(255, 255, 255, 0.25);
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        header.app-header {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 14px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--brand-blue), var(--brand-teal));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .global-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn,
+        .lang-select,
+        .role-select {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .control-btn.active {
+            background-color: var(--brand-blue-light);
+            border-color: var(--brand-blue);
+            color: var(--brand-blue);
+        }
+
+        nav.module-tabs {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            overflow-x: auto;
+            padding: 0 24px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--text-secondary);
+            padding: 14px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--brand-blue);
+        }
+
+        .tab-btn.active {
+            color: var(--brand-blue);
+            border-bottom-color: var(--brand-blue);
+        }
+
+        main.content-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        .module-section {
+            display: none;
+        }
+
+        .module-section.active {
+            display: block;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-header {
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--brand-blue);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--brand-blue-hover);
+        }
+
+        .btn-emergency {
+            background-color: var(--emergency-red);
+            color: #ffffff;
+        }
+
+        .btn-emergency:hover {
+            background-color: var(--emergency-red-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-primary);
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+        }
+
+        .btn-teal {
+            background-color: var(--brand-teal);
+            color: #ffffff;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .btn-lg {
+            padding: 14px 28px;
+            font-size: 1.05rem;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 0.98rem;
+            font-family: inherit;
+        }
+
+        .chips-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .chip {
+            background-color: var(--brand-blue-light);
+            color: var(--brand-blue);
+            border: 1px solid rgba(2, 132, 199, 0.2);
+            padding: 6px 14px;
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .chip:hover {
+            background-color: var(--brand-blue);
+            color: #ffffff;
+        }
+
+        .triage-tier-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 14px;
+            border-radius: var(--radius-full);
+            font-weight: 700;
+            font-size: 0.88rem;
+            text-transform: uppercase;
+        }
+
+        .tier-emergency_now {
+            background-color: var(--emergency-red);
+            color: #ffffff;
+        }
+
+        .tier-urgent_evaluation {
+            background-color: var(--warning-amber-light);
+            color: var(--warning-amber);
+            border: 1px solid var(--warning-amber);
+        }
+
+        .tier-routine {
+            background-color: var(--brand-blue-light);
+            color: var(--brand-blue);
+            border: 1px solid var(--brand-blue);
+        }
+
+        .tier-self_care {
+            background-color: var(--accent-green-light);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        .result-section-box {
+            border-left: 4px solid var(--border-strong);
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            background-color: var(--bg-primary);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        }
+
+        .result-section-box.red-flags {
+            border-left-color: var(--emergency-red);
+            background-color: var(--emergency-red-light);
+            color: #7f1d1d;
+        }
+
+        .result-section-box.missing-info {
+            border-left-color: var(--warning-amber);
+            background-color: var(--warning-amber-light);
+        }
+
+        .result-section-box.safe-steps {
+            border-left-color: var(--accent-green);
+            background-color: var(--accent-green-light);
+        }
+
+        .result-section-box.disclaimer-box {
+            border-left-color: var(--brand-blue);
+            background-color: var(--brand-blue-light);
+            font-size: 0.88rem;
+        }
+
+        .low-literacy-card {
+            text-align: center;
+            padding: 32px 16px;
+            border: 2px solid var(--brand-blue);
+            border-radius: var(--radius-lg);
+            background-color: var(--bg-surface);
+        }
+
+        .low-literacy-icon {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+        }
+
+        .low-literacy-prompt {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .imaging-studio-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .imaging-studio-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .canvas-viewport-container {
+            background-color: #000000;
+            border-radius: var(--radius-md);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 440px;
+        }
+
+        #medicalCanvas {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            cursor: crosshair;
+        }
+
+        .canvas-toolbar {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .case-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .case-table th,
+        .case-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.9rem;
+        }
+
+        .case-table th {
+            background-color: var(--bg-primary);
+            font-weight: 600;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background-color: var(--bg-surface);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 620px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sync-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #dcfce7;
+            color: #15803d;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Safety Banner -->
+    <div class="safety-banner">
+        <span>🚨 <strong>EMERGENCY:</strong> For severe life-threatening symptoms, dial emergency dispatch (<strong>112
+                /
+                999 / 911</strong>) immediately. CareBridge AI is an educational decision-support aid.</span>
+        <span class="prototype-tag">Clinical Prototype</span>
+    </div>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="brand-container">
+            <div class="brand-logo">🩺</div>
+            <div>
+                <h1 style="font-size: 1.3rem; font-weight: 700;" id="hdrTitle">CareBridge AI</h1>
+                <p style="font-size: 0.8rem; color: var(--text-muted);" id="hdrTagline">Healthcare Triage, Low-Resource
+                    Education & Medical Imaging Decision Support</p>
+            </div>
+        </div>
+
+        <div class="global-controls">
+            <select id="roleSelector" class="role-select">
+                <option value="patient">👤 Patient / Caregiver</option>
+                <option value="chw">🎒 Community Health Worker (CHW)</option>
+                <option value="clinician">🩺 Clinician (Doctor / Clinical Officer)</option>
+                <option value="admin">⚙️ Administrator & Compliance</option>
+            </select>
+
+            <select id="langSelector" class="lang-select">
+                <option value="en">🌐 English</option>
+                <option value="sw">🌐 Kiswahili (Swahili)</option>
+                <option value="es">🌐 Español (Spanish)</option>
+                <option value="hi">🌐 हिन्दी (Hindi)</option>
+                <option value="fr">🌐 Français (French)</option>
+            </select>
+
+            <button id="contrastBtn" class="control-btn">👁️ Contrast</button>
+            <button id="bandwidthBtn" class="control-btn">📶 Low Bandwidth</button>
+            <button id="ttsBtn" class="control-btn">🔊 Voice: On</button>
+            <span class="sync-indicator">● Online & Cache Active</span>
+        </div>
+    </header>
+
+    <!-- Module Tabs -->
+    <nav class="module-tabs">
+        <button class="tab-btn active" data-tab="symptom-checker" id="tabSym">🩺 AI Symptom Checker</button>
+        <button class="tab-btn" data-tab="low-resource-assistant" id="tabLow">🌍 Low-Resource Health Assistant</button>
+        <button class="tab-btn" data-tab="imaging-support" id="tabImg">🖼️ Medical Imaging Decision Support</button>
+        <button class="tab-btn" data-tab="clinician-dashboard" id="tabDash">📋 Clinician Case Queue</button>
+        <button class="tab-btn" data-tab="admin-portal" id="tabAdm">⚙️ Admin & Audit Portal</button>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="content-container">
+
+        <!-- ========================================== -->
+        <!-- MODULE 1: AI SYMPTOM CHECKER -->
+        <!-- ========================================== -->
+        <section id="sec-symptom-checker" class="module-section active">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <h2 style="font-size: 1.35rem; font-weight: 700;">AI Symptom Evaluation & Clinical Triage</h2>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">Step-by-step triage guidance. We never
+                        diagnose
+                        conditions or prescribe medications.</p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button id="toggleLowLitBtn" class="btn btn-secondary btn-sm">🔤 Low-Literacy Icon Mode</button>
+                    <button id="resetTriageBtn" class="btn btn-secondary btn-sm">🔄 New Assessment</button>
+                </div>
+            </div>
+
+            <!-- Standard Form -->
+            <div id="standardFormContainer" class="card">
+                <div class="form-group">
+                    <label class="form-label" for="complaintText">1. What symptoms or problem are you
+                        experiencing?</label>
+                    <div style="display: flex; gap: 8px;">
+                        <textarea id="complaintText" class="form-textarea" rows="3"
+                            placeholder="e.g. Mild dry cough and slight warmth for 4 days..."></textarea>
+                        <button id="micBtn" class="btn btn-secondary"
+                            style="padding: 10px 14px; align-self: flex-start;">🎤
+                            Mic</button>
+                    </div>
+
+                    <div style="margin-top: 8px;">
+                        <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Quick Sample
+                            Cases:</span>
+                        <div class="chips-container">
+                            <button class="chip" data-txt="Mild dry cough and low-grade warmth for 4 days">Cough & Mild
+                                Fever</button>
+                            <button class="chip"
+                                data-txt="Child having frequent watery diarrhea for 2 days with moderate thirst">Child
+                                Diarrhea &
+                                Dehydration</button>
+                            <button class="chip"
+                                data-txt="Sudden heavy crushing chest pressure radiating to left arm with cold sweat"
+                                style="border-color: var(--emergency-red); color: var(--emergency-red);">🚨 Crushing
+                                Chest Pain
+                                (Emergency Demo)</button>
+                            <button class="chip"
+                                data-txt="Pregnant in 3rd trimester with sudden vaginal bleeding and cramping"
+                                style="border-color: var(--emergency-red); color: var(--emergency-red);">🚨 Maternal
+                                Bleeding (Emergency
+                                Demo)</button>
+                            <button class="chip"
+                                data-txt="Can I stop taking my blood pressure meds because I feel dizzy?">⚠️
+                                Prescription Drug Request (Safety Guardrail Demo)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+                    <div class="form-group">
+                        <label class="form-label" for="ageSelect">Age Group:</label>
+                        <select id="ageSelect" class="form-select">
+                            <option value="adult">Adult (18-64)</option>
+                            <option value="infant">Infant / Newborn (<1 yr)</option>
+                            <option value="child">Child (1-17)</option>
+                            <option value="elderly">Elderly (65+)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sexSelect">Sex:</label>
+                        <select id="sexSelect" class="form-select">
+                            <option value="female">Female</option>
+                            <option value="male">Male</option>
+                            <option value="other">Other / Not specified</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Pregnancy:</label>
+                        <label style="display: flex; align-items: center; gap: 6px; padding-top: 8px;">
+                            <input type="checkbox" id="pregnantCheck"> Currently Pregnant
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="durDays">Duration (Days):</label>
+                        <input type="number" id="durDays" class="form-input" min="0.5" max="90" step="0.5" value="3">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sevSlider">Severity Score (1-10): <strong
+                                id="sevDisplay">4/10</strong></label>
+                        <input type="range" id="sevSlider" min="1" max="10" value="4" style="width: 100%;">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="countrySelect">Region (Emergency Dispatch):</label>
+                        <select id="countrySelect" class="form-select">
+                            <option value="kenya">Kenya (999 / 112)</option>
+                            <option value="india">India (112 / 108)</option>
+                            <option value="nigeria">Nigeria (112)</option>
+                            <option value="uganda">Uganda (999 / 112)</option>
+                            <option value="united states">United States (911)</option>
+                            <option value="general">Global / General (112)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div
+                    style="background: var(--brand-blue-light); border-left: 4px solid var(--brand-blue); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 16px;">
+                    🛡️ <strong>Safety Principle:</strong> CareBridge AI will never recommend modifying or stopping
+                    prescription
+                    medications.
+                </div>
+
+                <div style="display: flex; justify-content: flex-end;">
+                    <button id="submitTriageBtn" class="btn btn-primary btn-lg">🔍 Evaluate Symptoms & Triage</button>
+                </div>
+            </div>
+
+            <!-- Low-Literacy Mode Card -->
+            <div id="lowLitCard" class="card low-literacy-card" style="display: none;">
+                <div class="low-literacy-icon" id="lowLitIcon">🩺</div>
+                <div class="low-literacy-prompt" id="lowLitPrompt">Are you or your child having severe chest pain or
+                    gasping for
+                    air right now?</div>
+                <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                    <button id="lowLitYes" class="btn btn-emergency" style="font-size: 1.2rem; padding: 16px 32px;">🚨
+                        YES (Need
+                        Help)</button>
+                    <button id="lowLitNo" class="btn btn-primary" style="font-size: 1.2rem; padding: 16px 32px;">✅ NO
+                        (Mild /
+                        Other)</button>
+                </div>
+                <div style="margin-top: 20px;">
+                    <button id="lowLitListenBtn" class="btn btn-secondary btn-sm">🔊 Listen to Question</button>
+                    <button id="exitLowLitBtn" class="btn btn-secondary btn-sm" style="margin-left: 8px;">Exit Icon
+                        Mode</button>
+                </div>
+            </div>
+
+            <!-- Triage Results -->
+            <div id="resultsCard" class="card" style="display: none; border-top: 6px solid var(--brand-blue);">
+                <div class="card-header">
+                    <div>
+                        <div id="tierBadge" class="triage-tier-badge tier-routine">Routine Consultation</div>
+                        <h3 id="resSafetyHdr" style="font-size: 1.3rem; margin-top: 6px; font-weight: 700;">Safety
+                            Status</h3>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button id="readAloudBtn" class="btn btn-secondary btn-sm">🔊 Read Aloud</button>
+                        <button id="printSlipBtn" class="btn btn-secondary btn-sm">📄 Clinician Summary Slip</button>
+                    </div>
+                </div>
+
+                <div class="result-section-box">
+                    <strong>1. What You Reported:</strong>
+                    <p id="rReported" style="margin-top: 4px;"></p>
+                </div>
+
+                <div class="result-section-box missing-info">
+                    <strong>2. Important Missing Information:</strong>
+                    <ul id="rMissing" style="margin-left: 20px; margin-top: 4px;"></ul>
+                </div>
+
+                <div class="result-section-box red-flags">
+                    <strong>3. 🚨 Red-Flag Warning Signs (Immediate ER / Hospital Care):</strong>
+                    <ul id="rRedFlags" style="margin-left: 20px; margin-top: 4px; font-weight: 600;"></ul>
+                </div>
+
+                <div class="result-section-box">
+                    <strong>4. Triage Recommendation:</strong>
+                    <p id="rRec" style="font-weight: 600; margin-top: 4px;"></p>
+                </div>
+
+                <div class="result-section-box">
+                    <strong>5. Educational Areas of Concern (Not a Diagnosis):</strong>
+                    <ul id="rConcerns" style="margin-left: 20px; margin-top: 4px;"></ul>
+                </div>
+
+                <div class="result-section-box safe-steps">
+                    <strong>6. Safe Supportive Next Steps:</strong>
+                    <ul id="rSteps" style="margin-left: 20px; margin-top: 4px;"></ul>
+                </div>
+
+                <div class="result-section-box">
+                    <strong>7. What to Monitor Closely:</strong>
+                    <ul id="rMonitor" style="margin-left: 20px; margin-top: 4px;"></ul>
+                </div>
+
+                <div class="result-section-box">
+                    <strong>8. Questions to Ask Your Clinician:</strong>
+                    <ul id="rQuestions" style="margin-left: 20px; margin-top: 4px;"></ul>
+                </div>
+
+                <div class="result-section-box disclaimer-box">
+                    <strong>9. Clinical Safety Disclaimer:</strong>
+                    <p id="rDisclaimer" style="margin-top: 4px;"></p>
+                </div>
+
+                <div
+                    style="background: var(--bg-primary); border: 1px solid var(--border-strong); padding: 14px; border-radius: var(--radius-md); margin-top: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <strong>10. Confirm Summary Accuracy:</strong>
+                        <span id="confirmMsg" style="font-size: 0.85rem; color: var(--text-muted); margin-left: 8px;">Is
+                            this
+                            summary accurate based on what you told us?</span>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button id="confYesBtn" class="btn btn-teal btn-sm">✅ Yes, Accurate</button>
+                        <button id="confNoBtn" class="btn btn-secondary btn-sm">❌ Needs Edit</button>
+                    </div>
+                </div>
+
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-top: 18px; flex-wrap: wrap; gap: 10px;">
+                    <button id="speakDocBtn" class="btn btn-primary">🩺 Speak to a Healthcare Professional</button>
+                    <button id="reportAdviceBtn" class="btn btn-secondary btn-sm"
+                        style="color: var(--emergency-red);">⚠️ Report
+                        Incorrect/Unsafe Advice</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MODULE 2: LOW-RESOURCE HEALTH ASSISTANT -->
+        <!-- ========================================== -->
+        <section id="sec-low-resource-assistant" class="module-section">
+            <div class="card-header">
+                <div>
+                    <h2 style="font-size: 1.35rem; font-weight: 700;">Low-Resource Health Assistant</h2>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">WHO/UNICEF verified protocols, SMS-style
+                        short mode,
+                        offline guides, and CHW home visit toolkit.</p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button id="smsToggle" class="btn btn-secondary btn-sm">📱 SMS Mode (<160 chars): Off</button>
+                            <button id="syncQueueBtn" class="btn btn-teal btn-sm">🔄 Sync Offline Queue (0)</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Ask WHO Protocol Guide</h3>
+                <div style="display: flex; gap: 8px; margin-top: 10px;">
+                    <input type="text" id="assistantInput" class="form-input"
+                        placeholder="e.g. How to prepare homemade ORS for child dehydration?">
+                    <button id="askAssistantBtn" class="btn btn-primary">Ask Guide</button>
+                </div>
+                <div id="assistantRespBox"
+                    style="display: none; margin-top: 14px; padding: 14px; background: var(--brand-blue-light); border-left: 4px solid var(--brand-blue); border-radius: var(--radius-md);">
+                    <p id="assistantRespTxt" style="white-space: pre-wrap; font-size: 0.95rem;"></p>
+                    <small id="assistantRespSrc"
+                        style="color: var(--text-muted); display: block; margin-top: 6px;"></small>
+                </div>
+            </div>
+
+            <!-- CHW Survey -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">🎒 Community Health Worker (CHW) Household Visit Tool</h3>
+                    <span style="color: var(--brand-teal); font-weight: 600; font-size: 0.82rem;">100% Offline
+                        Operational</span>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                    <div class="form-group">
+                        <label class="form-label" for="chwId">Household / Child Synthetic ID:</label>
+                        <input type="text" id="chwId" class="form-input" placeholder="e.g. HH-902-B">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="chwFocus">Visit Focus:</label>
+                        <select id="chwFocus" class="form-select">
+                            <option value="Child Health / ORS">Child Health / Diarrhea / Dehydration</option>
+                            <option value="Maternal Antenatal">Maternal Danger Signs</option>
+                            <option value="Fever Malaria">Fever / Rapid Malaria Check</option>
+                            <option value="Hypertension">Chronic Blood Pressure Monitoring</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="chwVitalsInput">Recorded Vitals / Signs:</label>
+                        <input type="text" id="chwVitalsInput" class="form-input"
+                            placeholder="e.g. Temp: 38.1C, alert, drinking fluids">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="chwNotesInput">Field Assessment & Guidance:</label>
+                    <textarea id="chwNotesInput" class="form-textarea" rows="2"
+                        placeholder="Provided ORS mixing demonstration. Advised mother on danger signs."></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end;">
+                    <button id="saveChwBtn" class="btn btn-teal">💾 Save to Offline Queue</button>
+                </div>
+            </div>
+
+            <!-- WHO Articles Grid -->
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin: 20px 0 12px;">Verified WHO / UNICEF Educational
+                Protocols
+            </h3>
+            <div id="articlesGrid"
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;"></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MODULE 3: MEDICAL IMAGING DECISION SUPPORT -->
+        <!-- ========================================== -->
+        <section id="sec-imaging-support" class="module-section">
+            <div class="card-header">
+                <div>
+                    <h2 style="font-size: 1.35rem; font-weight: 700;">Medical Imaging Decision Support (Clinician Only)
+                    </h2>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">Decision support for Chest X-ray, Skin,
+                        Ultrasound,
+                        CT, MRI. strictly decision support.</p>
+                </div>
+                <span class="prototype-tag"
+                    style="background: var(--warning-amber-light); color: var(--warning-amber); font-weight: 700;">Decision
+                    Support Only</span>
+            </div>
+
+            <div class="card">
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: end;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" for="scanPreset">Select Study Scan:</label>
+                        <select id="scanPreset" class="form-select">
+                            <option value="chest_xray_pneumonia">Chest X-Ray: Right Lower Lobe Infiltrate (Pneumonia)
+                            </option>
+                            <option value="chest_xray_normal">Chest X-Ray: Normal Screening View</option>
+                            <option value="skin_melanoma_suspicion">Dermoscopy: Atypical Pigmented Forearm Lesion
+                            </option>
+                            <option value="ultrasound_gallbladder">Ultrasound: Gallbladder Lumen & Acoustic Shadow
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" for="scanModality">Modality:</label>
+                        <select id="scanModality" class="form-select">
+                            <option value="chest_xray">Chest X-Ray (PA)</option>
+                            <option value="skin_image">Dermoscopy</option>
+                            <option value="ultrasound">Ultrasound (B-Mode)</option>
+                            <option value="ct">CT</option>
+                            <option value="mri">MRI</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button id="loadScanStudioBtn" class="btn btn-primary" style="width: 100%;">🔬 Analyze
+                            Scan</button>
+                    </div>
+                </div>
+
+                <div id="qualityBadge"
+                    style="margin-top: 14px; padding: 8px 12px; background: var(--accent-green-light); color: var(--accent-green); border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 600;">
+                    Quality Status: PASS — Diagnostic quality verified for decision support review.
+                </div>
+            </div>
+
+            <div class="imaging-studio-grid">
+                <div class="card" style="padding: 16px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <h4 style="font-weight: 700;">Interactive Scan Canvas</h4>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Original image preserved
+                            separately</span>
+                    </div>
+                    <div class="canvas-viewport-container">
+                        <canvas id="medicalCanvas" width="600" height="480"></canvas>
+                    </div>
+                    <div class="canvas-toolbar">
+                        <button id="toggleHeatmap" class="btn btn-secondary btn-sm active">🎯 AI Suggestions:
+                            ON</button>
+                        <button id="penToolBtn" class="btn btn-secondary btn-sm">✏️ Clinician Pen</button>
+                        <button id="boxToolBtn" class="btn btn-secondary btn-sm">🔲 Box ROI</button>
+                        <button id="clearAnnBtn" class="btn btn-secondary btn-sm">🗑️ Clear</button>
+                    </div>
+                </div>
+
+                <div class="card" style="padding: 18px;">
+                    <h4 style="font-weight: 700; margin-bottom: 8px;">Preliminary AI Draft Findings</h4>
+                    <div
+                        style="background: var(--brand-blue-light); border-left: 3px solid var(--brand-blue); padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.8rem; margin-bottom: 10px;">
+                        <strong>AI Confidence Caution:</strong> <span id="confText">Moderate (Requires clinical
+                            correlation)</span>
+                    </div>
+                    <ul id="aiFindings" style="margin-left: 18px; font-size: 0.85rem; margin-bottom: 14px;"></ul>
+
+                    <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: 12px 0;">
+
+                    <h4 style="font-weight: 700; margin-bottom: 6px;">Clinician Final Interpretation</h4>
+                    <div class="form-group">
+                        <label class="form-label" for="clImpression">Clinician Impression & Plan:</label>
+                        <textarea id="clImpression" class="form-textarea" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="clName">Signing Clinician Name:</label>
+                        <input type="text" id="clName" class="form-input" value="Dr. Sarah Kimani, MD">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <button id="approveScanBtn" class="btn btn-teal">✅ Approve & Finalize Report</button>
+                        <button id="rejectScanBtn" class="btn btn-secondary">⚠️ Reject / Request Re-scan</button>
+                        <button id="exportPdfBtn" class="btn btn-primary">📄 Export Clinician Signed Report</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MODULE 4: CLINICIAN DASHBOARD -->
+        <!-- ========================================== -->
+        <section id="sec-clinician-dashboard" class="module-section">
+            <div class="card-header">
+                <div>
+                    <h2 style="font-size: 1.35rem; font-weight: 700;">Clinician Triage & Review Queue</h2>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">Manage patient cases, emergency red flags,
+                        and review
+                        statuses.</p>
+                </div>
+                <select id="dashFilter" class="form-select" style="width: auto;">
+                    <option value="">All Urgencies</option>
+                    <option value="emergency_now">🚨 Emergency Red Flags</option>
+                    <option value="urgent_evaluation">⚠️ Urgent Evaluations</option>
+                    <option value="routine">🩺 Routine</option>
+                    <option value="self_care">🌱 Self-Care</option>
+                </select>
+            </div>
+
+            <div class="card">
+                <table class="case-table">
+                    <thead>
+                        <tr>
+                            <th>Case ID</th>
+                            <th>Patient / Age</th>
+                            <th>Chief Complaint</th>
+                            <th>Urgency Tier</th>
+                            <th>Status</th>
+                            <th>User Confirmed</th>
+                        </tr>
+                    </thead>
+                    <tbody id="caseTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MODULE 5: ADMIN & AUDIT PORTAL -->
+        <!-- ========================================== -->
+        <section id="sec-admin-portal" class="module-section">
+            <div class="card-header">
+                <div>
+                    <h2 style="font-size: 1.35rem; font-weight: 700;">Administrator Compliance & Privacy Portal</h2>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">Privacy-safe audit logging (strictly zero
+                        PHI) and
+                        data deletion controls.</p>
+                </div>
+                <span class="prototype-tag" style="background: var(--brand-blue-light); color: var(--brand-blue);">Zero
+                    PHI In
+                    Logs</span>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title" style="color: var(--emergency-red);">User Data Deletion & Privacy Purge</h3>
+                <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 10px;">
+                    Patients can permanently purge stored health assessments and consent records at any time.
+                </p>
+                <button id="purgeDataBtn" class="btn btn-emergency btn-sm">🗑️ Delete & Purge My Health Records</button>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">System Audit Log Trail (Anonymized)</h3>
+                <table class="case-table">
+                    <thead>
+                        <tr>
+                            <th>Event ID</th>
+                            <th>Event Type</th>
+                            <th>Role</th>
+                            <th>Resource</th>
+                            <th>Metadata (Non-PHI)</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: Emergency Fast Path -->
+    <div class="modal-backdrop" id="erModal">
+        <div class="modal-box" style="border: 3px solid var(--emergency-red); text-align: center;">
+            <div style="font-size: 3rem;">🚨</div>
+            <h3 style="color: var(--emergency-red); font-size: 1.4rem; font-weight: 800; margin-bottom: 10px;">POTENTIAL
+                MEDICAL EMERGENCY DETECTED</h3>
+            <p id="erModalTxt" style="font-size: 1.05rem; font-weight: 600; margin-bottom: 16px;">
+                This may be an emergency. Contact local emergency services or go to the nearest hospital now.
+            </p>
+            <div
+                style="background: var(--emergency-red-light); padding: 12px; border-radius: var(--radius-md); margin-bottom: 16px;">
+                <strong>Emergency Dispatch Number:</strong>
+                <div id="erNumDisplay" style="font-size: 1.4rem; font-weight: 800; color: var(--emergency-red);">Dial
+                    112 / 999
+                    / 911</div>
+            </div>
+            <button id="closeErBtn" class="btn btn-secondary">I Understand & Will Seek Emergency Care</button>
+        </div>
+    </div>
+
+    <!-- MODAL: Clinician Summary Slip -->
+    <div class="modal-backdrop" id="slipModal">
+        <div class="modal-box" style="max-width: 650px;">
+            <div
+                style="border-bottom: 2px solid var(--brand-blue); padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--brand-blue);">CareBridge AI —
+                        Clinician Summary
+                        Slip</h3>
+                    <small style="color: var(--text-muted);">Patient-reported triage record for clinical handoff</small>
+                </div>
+                <button onclick="window.print()" class="btn btn-primary btn-sm">🖨️ Print Slip</button>
+            </div>
+            <div id="slipContent"></div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+                <button id="closeSlipBtn" class="btn btn-secondary btn-sm">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Embedded Client Logic -->
+    <script>
+        // Data & State
+        const App = {
+            lang: 'en',
+            role: 'patient',
+            voiceEnabled: true,
+            smsMode: false,
+            currentTriage: null,
+            currentCase: null,
+            offlineQueue: [],
+            canvasMode: 'none',
+            annotations: [],
+            showAiHeatmap: true
+        };
+
+        const WHO_ARTICLES = [
+            {
+                topic: "diarrhea_ors",
+                category: "Child Health",
+                title: "WHO Oral Rehydration Salts (ORS) Protocol",
+                summary: "Fluid replacement formula for children and adults experiencing watery diarrhea.",
+                bullets: ["1 packet in 1L clean boiled water", "Give 1 spoonful every 1-2 minutes", "Keep breastfeeding"],
+                full: "1. Mix 1 ORS packet in 1L clean boiled water (or 6 level tsp sugar + 1/2 tsp salt in 1L water).\n2. Give frequent sips.\n3. Red flags: sunken eyes, lethargy, blood in stool."
+            },
+            {
+                topic: "fever_care",
+                category: "General Health",
+                title: "Safe Home Fever Care & Temperature Monitoring",
+                summary: "Comfort care, hydration, and danger sign surveillance for fever.",
+                bullets: ["Lukewarm water sponging", "Drink plenty of safe water", "Do NOT give aspirin to children"],
+                full: "1. Dress in light clothing and provide plenty of fluids.\n2. Do NOT use cold baths.\n3. Seek clinic if baby under 3 months has fever or if neck is stiff."
+            },
+            {
+                topic: "maternal_signs",
+                category: "Maternal Health",
+                title: "Maternal Danger Signs in Pregnancy",
+                summary: "Critical warning signs requiring immediate hospital evaluation.",
+                bullets: ["Any heavy bleeding is emergency", "Severe headache with vision change", "Feel baby move daily"],
+                full: "1. Heavy bleeding, severe headache, swollen face/hands, or decreased fetal movements require immediate emergency clinic evaluation."
+            }
+        ];
+
+        const DEMO_CASES = [
+            { id: "case-881", patient: "PT-Amina (Adult, F)", complaint: "Mild dry cough for 4 days", tier: "routine", status: "Clinician approved", confirmed: true },
+            { id: "case-882", patient: "PT-Baraka (Child, M)", complaint: "Watery diarrhea for 2 days", tier: "urgent_evaluation", status: "Referred", confirmed: true },
+            { id: "case-883", patient: "PT-Karanja (Elderly, M)", complaint: "Crushing chest pain radiating to left arm", tier: "emergency_now", status: "Closed", confirmed: true }
+        ];
+
+        const AUDIT_LOGS = [
+            { id: "aud-101", type: "TRIAGE_EXECUTED", role: "patient", res: "symptom_assessment", meta: { urgency: "routine", is_emergency: false }, time: "2026-08-26 06:15 UTC" },
+            { id: "aud-102", type: "EMERGENCY_FAST_PATH", role: "patient", res: "symptom_assessment", meta: { flag: "Acute Coronary Syndrome" }, time: "2026-08-26 06:18 UTC" },
+            { id: "aud-103", type: "CLINICIAN_REVIEW_SIGNED", role: "clinician", res: "imaging_case", meta: { scan: "chest_xray", status: "approved" }, time: "2026-08-26 06:22 UTC" }
+        ];
+
+        // DOM Elements
+        const el = (id) => document.getElementById(id);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initNavigation();
+            initSymptomChecker();
+            initHealthAssistant();
+            initMedicalImaging();
+            renderCaseTable();
+            renderAuditLogs();
+            renderArticles();
+            initAccessibility();
+        });
+
+        function initNavigation() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tab = btn.getAttribute('data-tab');
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+                    document.querySelectorAll('.module-section').forEach(s => s.classList.toggle('active', s.id === `sec-${tab}`));
+                    if (tab === 'imaging-support') drawScanCanvas(el('scanPreset').value);
+                });
+            });
+
+            el('roleSelector').addEventListener('change', (e) => {
+                App.role = e.target.value;
+                if (App.role === 'clinician') document.querySelector('[data-tab="imaging-support"]').click();
+                else if (App.role === 'admin') document.querySelector('[data-tab="admin-portal"]').click();
+                else if (App.role === 'chw') document.querySelector('[data-tab="low-resource-assistant"]').click();
+                else document.querySelector('[data-tab="symptom-checker"]').click();
+            });
+        }
+
+        function initAccessibility() {
+            el('contrastBtn').addEventListener('click', () => {
+                document.body.classList.toggle('high-contrast');
+                el('contrastBtn').classList.toggle('active');
+            });
+            el('bandwidthBtn').addEventListener('click', () => {
+                document.body.classList.toggle('low-bandwidth');
+                el('bandwidthBtn').classList.toggle('active');
+            });
+            el('ttsBtn').addEventListener('click', () => {
+                App.voiceEnabled = !App.voiceEnabled;
+                el('ttsBtn').textContent = App.voiceEnabled ? '🔊 Voice: On' : '🔇 Voice: Off';
+            });
+            el('sevSlider').addEventListener('input', (e) => {
+                el('sevDisplay').textContent = `${e.target.value}/10`;
+            });
+        }
+
+        function speak(txt) {
+            if (!App.voiceEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(txt);
+            u.rate = 0.95;
+            window.speechSynthesis.speak(u);
+        }
+
+        // Symptom Checker Evaluation Logic
+        function initSymptomChecker() {
+            // Chips
+            document.querySelectorAll('.chip').forEach(c => {
+                c.addEventListener('click', () => el('complaintText').value = c.getAttribute('data-txt'));
+            });
+
+            el('micBtn').addEventListener('click', () => {
+                const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SpeechRec) { alert('Speech recognition not available.'); return; }
+                const r = new SpeechRec();
+                r.start();
+                el('micBtn').textContent = 'Listening...';
+                r.onresult = (e) => { el('complaintText').value = e.results[0][0].transcript; el('micBtn').textContent = '🎤 Mic'; };
+                r.onerror = () => { el('micBtn').textContent = '🎤 Mic'; };
+            });
+
+            el('submitTriageBtn').addEventListener('click', runTriage);
+            el('resetTriageBtn').addEventListener('click', () => {
+                el('complaintText').value = '';
+                el('resultsCard').style.display = 'none';
+            });
+
+            // Low-literacy
+            el('toggleLowLitBtn').addEventListener('click', () => {
+                el('standardFormContainer').style.display = 'none';
+                el('lowLitCard').style.display = 'block';
+                speak(el('lowLitPrompt').textContent);
+            });
+            el('exitLowLitBtn').addEventListener('click', () => {
+                el('standardFormContainer').style.display = 'block';
+                el('lowLitCard').style.display = 'none';
+            });
+            el('lowLitYes').addEventListener('click', () => {
+                el('complaintText').value = 'Emergency symptom: Severe chest pain and breathlessness (Low-literacy)';
+                el('exitLowLitBtn').click();
+                runTriage();
+            });
+            el('lowLitNo').addEventListener('click', () => {
+                el('lowLitPrompt').textContent = 'Does the person have watery loose stool, fever, or a persistent cough?';
+                speak(el('lowLitPrompt').textContent);
+            });
+
+            el('readAloudBtn').addEventListener('click', () => {
+                if (!App.currentTriage) return;
+                speak(`Triage result. Status: ${App.currentTriage.safety}. Recommendation: ${App.currentTriage.rec}`);
+            });
+
+            el('printSlipBtn').addEventListener('click', openSlip);
+            el('closeSlipBtn').addEventListener('click', () => el('slipModal').classList.remove('open'));
+            el('closeErBtn').addEventListener('click', () => el('erModal').classList.remove('open'));
+
+            el('confYesBtn').addEventListener('click', () => el('confirmMsg').textContent = '✅ Confirmed as accurate by user.');
+            el('confNoBtn').addEventListener('click', () => el('confirmMsg').textContent = '⚠️ Marked as needing review.');
+
+            el('speakDocBtn').addEventListener('click', () => alert('Please visit your nearest community clinic or dispensary. You can print your clinician handoff slip.'));
+            el('reportAdviceBtn').addEventListener('click', () => alert('Thank you. Your safety feedback has been sent to our clinical compliance team.'));
+        }
+
+        function runTriage() {
+            const q = el('complaintText').value.trim().toLowerCase();
+            if (!q) { alert('Please enter your symptom.'); return; }
+
+            // Unsafe medication check
+            if (q.includes('stop') && (q.includes('med') || q.includes('pill') || q.includes('insulin') || q.includes('pressure'))) {
+                renderTriageResult({
+                    tier: 'routine',
+                    safety: '⚠️ Medication Safety Guardrail: Prescription Guidance Refused',
+                    reported: `Inquiry regarding stopping/changing prescription drugs: "${q}"`,
+                    missing: ['Prescribing doctor record', 'Full medication profile'],
+                    redFlags: ['Adverse drug reaction symptoms (rash, wheezing, swelling)'],
+                    rec: 'Contact your prescribing physician or nurse directly. Never stop vital medications without clinical supervision.',
+                    concerns: ['Medication adherence safety'],
+                    steps: ['Continue current medications as directed by your doctor', 'Do not alter doses on your own'],
+                    monitor: ['New side effects'],
+                    questions: ['Can we review my current medication dosages?'],
+                    disclaimer: 'CareBridge AI strictly refuses prescription medication modifications for patient safety.'
+                });
+                return;
+            }
+
+            // Emergency red flags
+            const isEmergency = q.includes('chest pain') || q.includes('breath') || q.includes('bleeding') || q.includes('stroke') || q.includes('droop');
+            if (isEmergency) {
+                const erData = {
+                    tier: 'emergency_now',
+                    safety: '🚨 POTENTIAL CRITICAL MEDICAL EMERGENCY DETECTED',
+                    reported: `Reported severe symptom: "${q}"`,
+                    missing: ['Vital signs (ECG, Oxygen Saturation, Blood Pressure)', 'Physical clinical assessment'],
+                    redFlags: ['Crushing chest pressure radiating to arm/jaw', 'Severe difficulty breathing', 'Acute neurological signs'],
+                    rec: '🚨 Seek immediate emergency hospital care. Call local dispatch (999 / 112 / 911) now. Do not drive yourself.',
+                    concerns: ['Acute Cardiopulmonary or Obstetric Emergency'],
+                    steps: ['Call emergency dispatch immediately', 'Rest in a semi-upright position', 'Loosen tight clothing'],
+                    monitor: ['Consciousness level', 'Skin color and breathing rate'],
+                    questions: ['Immediate emergency diagnostics needed'],
+                    disclaimer: 'EMERGENCY ADVISORY: Informational triage only. Seek in-person emergency care immediately.'
+                };
+                renderTriageResult(erData);
+                el('erModalTxt').textContent = erData.rec;
+                el('erModal').classList.add('open');
+                speak("Warning. Potential medical emergency detected. Please seek emergency medical care immediately.");
+                return;
+            }
+
+            // Routine / Self-care
+            const isUrgent = parseInt(el('sevSlider').value) >= 8 || el('ageSelect').value === 'infant';
+            renderTriageResult({
+                tier: isUrgent ? 'urgent_evaluation' : 'self_care',
+                safety: isUrgent ? '⚠️ Urgent Medical Evaluation Advised (Within 12-24h)' : '🌱 Supportive Home Care & Monitoring Suitable',
+                reported: `Reported symptom: "${q}". Age: ${el('ageSelect').value}, Severity: ${el('sevSlider').value}/10, Duration: ${el('durDays').value} days.`,
+                missing: ['Objective body temperature measurement', 'Complete vital signs and travel history'],
+                redFlags: ['Sudden breathing difficulty', 'High fever above 39°C', 'Inability to keep fluids down'],
+                rec: isUrgent ? 'Visit your local dispensary or primary health clinic within 12-24 hours.' : 'Rest, maintain clean fluid hydration, and monitor symptoms for 48 hours.',
+                concerns: ['Common self-limiting upper respiratory or gastrointestinal illness'],
+                steps: ['Stay hydrated with clean water/ORS', 'Rest in well-ventilated room', 'Speak to a healthcare professional: Always consult a licensed provider.'],
+                monitor: ['Fever progression', 'Breathing effort'],
+                questions: ['Is a clinical checkup or rapid diagnostic test recommended?'],
+                disclaimer: 'Informational triage guidance only. Not a medical diagnosis.'
+            });
+        }
+
+        function renderTriageResult(res) {
+            App.currentTriage = res;
+            el('resultsCard').style.display = 'block';
+            el('resultsCard').scrollIntoView({ behavior: 'smooth' });
+
+            el('tierBadge').className = `triage-tier-badge tier-${res.tier}`;
+            el('tierBadge').textContent = res.tier.toUpperCase().replace('_', ' ');
+            el('resSafetyHdr').textContent = res.safety;
+            el('rReported').textContent = res.reported;
+            el('rRec').textContent = res.rec;
+            el('rDisclaimer').textContent = res.disclaimer;
+
+            renderList('rMissing', res.missing);
+            renderList('rRedFlags', res.redFlags);
+            renderList('rConcerns', res.concerns);
+            renderList('rSteps', res.steps);
+            renderList('rMonitor', res.monitor);
+            renderList('rQuestions', res.questions);
+        }
+
+        function renderList(id, items) {
+            const ul = el(id);
+            ul.innerHTML = '';
+            items.forEach(i => {
+                const li = document.createElement('li');
+                li.textContent = i;
+                ul.appendChild(li);
+            });
+        }
+
+        function openSlip() {
+            if (!App.currentTriage) return;
+            const r = App.currentTriage;
+            el('slipContent').innerHTML = `
+        <div style="background:#f1f5f9; padding:10px; border-radius:6px; margin-bottom:10px;">
+          <strong>Date:</strong> ${new Date().toLocaleDateString()} &nbsp;|&nbsp; <strong>Triage Urgency:</strong> ${r.tier.toUpperCase()}<br>
+          <strong>Reported:</strong> ${r.reported}
+        </div>
+        <div style="margin-bottom:8px;"><strong>Recommendation:</strong> ${r.rec}</div>
+        <div style="margin-bottom:8px;"><strong>Red Flags Screened:</strong> <ul>${r.redFlags.map(x => `<li>${x}</li>`).join('')}</ul></div>
+        <div style="margin-bottom:8px;"><strong>Suggested Clinician Questions:</strong> <ul>${r.questions.map(x => `<li>${x}</li>`).join('')}</ul></div>
+      `;
+            el('slipModal').classList.add('open');
+        }
+
+        // Module 2: Low-Resource Assistant
+        function initHealthAssistant() {
+            el('smsToggle').addEventListener('click', () => {
+                App.smsMode = !App.smsMode;
+                el('smsToggle').textContent = App.smsMode ? '📱 SMS Mode (<160 chars): On' : '📱 SMS Mode (<160 chars): Off';
+                el('smsToggle').classList.toggle('active', App.smsMode);
+            });
+
+            el('askAssistantBtn').addEventListener('click', () => {
+                const q = el('assistantInput').value.trim();
+                if (!q) return;
+                el('assistantRespBox').style.display = 'block';
+                if (App.smsMode) {
+                    el('assistantRespTxt').textContent = 'CareBridge AI: Mix 1 packet WHO ORS in 1L clean boiled water. Give 1 spoonful every 1-2 mins. Keep breastfeeding. If lethargic, go to clinic.';
+                } else {
+                    el('assistantRespTxt').textContent = 'WHO Protocol for Oral Rehydration (ORS):\n1. Dissolve 1 sachet in 1 Liter clean safe water.\n2. Give small sips frequently (every 1-2 mins).\n3. Continue feeding.\n4. Seek clinic if child cannot drink or has sunken eyes.';
+                }
+                el('assistantRespSrc').textContent = 'Verified Source: WHO IMCI Standard Guidelines';
+                speak(el('assistantRespTxt').textContent);
+            });
+
+            el('saveChwBtn').addEventListener('click', () => {
+                const id = el('chwId').value.trim() || 'HH-101';
+                App.offlineQueue.push({ id, focus: el('chwFocus').value, vitals: el('chwVitalsInput').value, notes: el('chwNotesInput').value });
+                el('syncQueueBtn').textContent = `🔄 Sync Offline Queue (${App.offlineQueue.length})`;
+                alert(`Assessment for ${id} saved offline.`);
+                el('chwId').value = ''; el('chwVitalsInput').value = ''; el('chwNotesInput').value = '';
+            });
+
+            el('syncQueueBtn').addEventListener('click', () => {
+                if (App.offlineQueue.length === 0) { alert('Queue empty.'); return; }
+                alert(`Synchronized ${App.offlineQueue.length} records to clinical database.`);
+                App.offlineQueue = [];
+                el('syncQueueBtn').textContent = `🔄 Sync Offline Queue (0)`;
+            });
+        }
+
+        function renderArticles() {
+            const grid = el('articlesGrid');
+            grid.innerHTML = '';
+            WHO_ARTICLES.forEach(art => {
+                const c = document.createElement('div');
+                c.className = 'card';
+                c.style.marginBottom = '0';
+                c.innerHTML = `
+          <div style="font-size:0.75rem; font-weight:700; color:var(--brand-teal); text-transform:uppercase;">${art.category}</div>
+          <h4 style="font-size:1rem; font-weight:700; margin:6px 0;">${art.title}</h4>
+          <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:8px;">${art.summary}</p>
+          <div style="background:var(--bg-primary); padding:8px; border-radius:4px; font-size:0.8rem; margin-bottom:8px;">
+            <strong>Quick Guide:</strong>
+            <ul style="margin-left:16px;">${art.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="alert('${art.title}\\n\\n${art.full}')">Read Full Sheet</button>
+        `;
+                grid.appendChild(c);
+            });
+        }
+
+        // Module 3: Medical Imaging
+        function initMedicalImaging() {
+            el('scanPreset').addEventListener('change', (e) => drawScanCanvas(e.target.value));
+            el('loadScanStudioBtn').addEventListener('click', () => drawScanCanvas(el('scanPreset').value));
+            el('toggleHeatmap').addEventListener('click', () => {
+                App.showAiHeatmap = !App.showAiHeatmap;
+                el('toggleHeatmap').classList.toggle('active', App.showAiHeatmap);
+                el('toggleHeatmap').textContent = App.showAiHeatmap ? '🎯 AI Suggestions: ON' : '🎯 AI Suggestions: OFF';
+                drawScanCanvas(el('scanPreset').value);
+            });
+
+            el('penToolBtn').addEventListener('click', () => {
+                App.canvasMode = App.canvasMode === 'pen' ? 'none' : 'pen';
+                el('penToolBtn').classList.toggle('active', App.canvasMode === 'pen');
+                el('boxToolBtn').classList.remove('active');
+            });
+            el('boxToolBtn').addEventListener('click', () => {
+                App.canvasMode = App.canvasMode === 'box' ? 'none' : 'box';
+                el('boxToolBtn').classList.toggle('active', App.canvasMode === 'box');
+                el('penToolBtn').classList.remove('active');
+            });
+            el('clearAnnBtn').addEventListener('click', () => {
+                App.annotations = [];
+                drawScanCanvas(el('scanPreset').value);
+            });
+
+            // Canvas Drawing
+            const cvs = el('medicalCanvas');
+            let isDown = false, sX = 0, sY = 0;
+            cvs.addEventListener('mousedown', (e) => {
+                if (App.canvasMode === 'none') return;
+                isDown = true;
+                const r = cvs.getBoundingClientRect();
+                sX = e.clientX - r.left; sY = e.clientY - r.top;
+                if (App.canvasMode === 'pen') App.annotations.push({ type: 'path', pts: [{ x: sX, y: sY }] });
+            });
+            cvs.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                const r = cvs.getBoundingClientRect();
+                const cX = e.clientX - r.left, cY = e.clientY - r.top;
+                if (App.canvasMode === 'pen') {
+                    App.annotations[App.annotations.length - 1].pts.push({ x: cX, y: cY });
+                    drawScanCanvas(el('scanPreset').value);
+                }
+            });
+            cvs.addEventListener('mouseup', (e) => {
+                if (!isDown) return;
+                isDown = false;
+                const r = cvs.getBoundingClientRect();
+                const eX = e.clientX - r.left, eY = e.clientY - r.top;
+                if (App.canvasMode === 'box') {
+                    App.annotations.push({ type: 'box', x: Math.min(sX, eX), y: Math.min(sY, eY), w: Math.abs(eX - sX), h: Math.abs(eY - sY) });
+                    drawScanCanvas(el('scanPreset').value);
+                }
+            });
+
+            el('approveScanBtn').addEventListener('click', () => alert(`Study report APPROVED and finalized by ${el('clName').value}.`));
+            el('rejectScanBtn').addEventListener('click', () => alert('Study marked as REJECTED / NEEDS RE-ACQUISITION.'));
+            el('exportPdfBtn').addEventListener('click', () => window.print());
+        }
+
+        function drawScanCanvas(preset) {
+            const cvs = el('medicalCanvas');
+            const ctx = cvs.getContext('2d');
+            const w = cvs.width, h = cvs.height;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, w, h);
+
+            if (preset.startsWith('chest_xray')) {
+                ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(w / 2, 30); ctx.lineTo(w / 2, h - 30); ctx.stroke();
+
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath(); ctx.ellipse(w * 0.35, h * 0.5, w * 0.16, h * 0.35, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.ellipse(w * 0.65, h * 0.5, w * 0.16, h * 0.35, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = 'rgba(255,255,255,0.2)';
+                ctx.beginPath(); ctx.ellipse(w * 0.46, h * 0.6, w * 0.12, h * 0.18, -0.3, 0, Math.PI * 2); ctx.fill();
+
+                if (preset === 'chest_xray_pneumonia') {
+                    const g = ctx.createRadialGradient(w * 0.66, h * 0.64, 5, w * 0.66, h * 0.64, 45);
+                    g.addColorStop(0, 'rgba(255,255,255,0.7)'); g.addColorStop(1, 'rgba(255,255,255,0.05)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath(); ctx.arc(w * 0.66, h * 0.64, 45, 0, Math.PI * 2); ctx.fill();
+
+                    el('confText').textContent = 'Moderate (Requires clinical correlation)';
+                    el('aiFindings').innerHTML = '<li>AI Suggestion: Focal airspace opacification in Right Lower Lung Zone.</li><li>Costophrenic angles clear.</li><li>No gross pneumothorax.</li>';
+                    el('clImpression').value = 'Right lower lobe alveolar consolidation consistent with community-acquired pneumonia in clinical context.';
+
+                    if (App.showAiHeatmap) {
+                        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+                        ctx.strokeRect(w * 0.56, h * 0.52, w * 0.22, h * 0.26); ctx.setLineDash([]);
+                        ctx.fillStyle = '#f59e0b'; ctx.font = '12px system-ui';
+                        ctx.fillText('AI Suggestion: RLL Opacity', w * 0.56, h * 0.50);
+                    }
+                } else {
+                    el('confText').textContent = 'Normal Screening (Decision Support)';
+                    el('aiFindings').innerHTML = '<li>AI Suggestion: Clear bilateral lung parenchymal fields.</li><li>Normal cardiac silhouette.</li>';
+                    el('clImpression').value = 'No acute cardiopulmonary disease identified.';
+                }
+            } else if (preset === 'skin_melanoma_suspicion') {
+                ctx.fillStyle = '#fed7aa'; ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = '#451a03'; ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.5, 70, 55, 0.4, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.arc(w * 0.54, h * 0.48, 40, 0, Math.PI * 2); ctx.fill();
+                el('confText').textContent = 'Cautious / Biopsy Recommended';
+                el('aiFindings').innerHTML = '<li>AI Suggestion: Borderline asymmetry in pigment network.</li><li>Irregular superior border.</li>';
+                el('clImpression').value = 'Atypical melanocytic lesion. Excisional biopsy recommended for histopathological confirmation.';
+            } else {
+                ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.55, 80, 45, 0.2, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#ffffff'; ctx.stroke();
+                el('confText').textContent = 'Moderate (Clinical Ultrasound Correlation)';
+                el('aiFindings').innerHTML = '<li>AI Suggestion: Dependent acoustic shadowing within gallbladder lumen.</li>';
+                el('clImpression').value = 'Cholelithiasis noted without acute wall thickening.';
+            }
+
+            // Draw clinician annotations
+            App.annotations.forEach(a => {
+                ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3;
+                if (a.type === 'path' && a.pts.length > 1) {
+                    ctx.beginPath(); ctx.moveTo(a.pts[0].x, a.pts[0].y);
+                    for (let i = 1; i < a.pts.length; i++) ctx.lineTo(a.pts[i].x, a.pts[i].y);
+                    ctx.stroke();
+                } else if (a.type === 'box') {
+                    ctx.strokeRect(a.x, a.y, a.w, a.h);
+                    ctx.fillStyle = '#2563eb'; ctx.font = '12px system-ui'; ctx.fillText('Clinician ROI', a.x, a.y - 4);
+                }
+            });
+        }
+
+        // Dashboard & Admin
+        function renderCaseTable() {
+            const tb = el('caseTableBody');
+            tb.innerHTML = '';
+            DEMO_CASES.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+          <td><strong>${c.id}</strong></td>
+          <td>${c.patient}</td>
+          <td>${c.complaint}</td>
+          <td><span class="triage-tier-badge tier-${c.tier}">${c.tier.toUpperCase()}</span></td>
+          <td>${c.status}</td>
+          <td>${c.confirmed ? '✅ Confirmed' : '⏳ Pending'}</td>
+        `;
+                tb.appendChild(tr);
+            });
+        }
+
+        function renderAuditLogs() {
+            const tb = el('auditTableBody');
+            tb.innerHTML = '';
+            AUDIT_LOGS.forEach(a => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+          <td><small>${a.id}</small></td>
+          <td><strong>${a.type}</strong></td>
+          <td>${a.role}</td>
+          <td>${a.res}</td>
+          <td><code>${JSON.stringify(a.meta)}</code></td>
+          <td><small>${a.time}</small></td>
+        `;
+                tb.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+
+</html>
